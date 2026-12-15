@@ -20,7 +20,7 @@ ins{background:var(--add);text-decoration:none}del{background:var(--del)}.wrap{o
 <p class="small">檔案只在瀏覽器內解析，不會上傳。PDF 與 Excel（.xls／.xlsx）皆可，兩年度可混用。支援非營業特種基金（資金來源：營運資金、國庫撥補、外借資金、其他）及營業基金（營運資金、出售不適用資產、增資、其他、外借資金）兩種格式，自動判斷。比對範圍為各基金「繼續計畫」及「新興計畫」下的個別計畫，以「主管＋基金＋計畫名稱」配對；年度由表頭「○○○年度」自動判斷。</p></section>
 <div id="out"></div></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
 <script>
 pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
@@ -116,6 +116,7 @@ function parseXls(buf,fname){
   const wb=XLSX.read(buf,{cellStyles:true}), cell=c=>fix(String(c??'')).trim();
   // 比照 xls2spread：Excel 裡隱藏的列不算（範本常留著已結束計畫的隱藏列）
   const ws=wb.SheetNames.map(n=>{const sh=wb.Sheets[n],r0=sh['!ref']?XLSX.utils.decode_range(sh['!ref']).s.r:0,hid=sh['!rows']||[];
+      for(const k in sh) if(k[0]!=='!') delete sh[k].z;   // xlsx 0.20 會把日期格式的格子（連「115.12.31」文字）轉成 Date，拿掉格式以取原值
       return XLSX.utils.sheet_to_json(sh,{header:1,raw:true,defval:'',blankrows:true}).filter((_,i)=>!hid[r0+i]?.hidden);})
     .find(a=>a.some(r=>r.some(c=>norm(cell(c))==='投資總額')));
   if(!ws) throw Error(fname+'：找不到「投資總額」欄');
