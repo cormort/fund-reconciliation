@@ -578,7 +578,7 @@ lab.ondrop=e=>{e.preventDefault();lab.classList.remove('over');if(e.dataTransfer
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>e.preventDefault());
 $('go').onclick=async()=>{ $('msg').textContent='解析中…'; RES=[]; let skip=[], pdfNo=[];
   try{ for(const f of inp.files){ let hit=0, sheets;
-      if(/\.pdf$/i.test(f.name)){ const doc=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise; const pages=[];   /* PDF：逐頁文字位置轉列欄，同表跨頁接續 */
+      if(/\.pdf$/i.test(f.name)){ const doc=await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise; const pages=[];   /* PDF：逐頁文字位置轉列欄，同表跨頁接續 */
         for(let n=1;n<=doc.numPages;n++){ const tc=await (await doc.getPage(n)).getTextContent(); pages.push(tc.items.map(i=>({s:i.str,x:i.transform[4],y:i.transform[5],w:i.width,pg:n}))); }
         sheets=pdfToSheets(pages); }
       else { const wb=XLSX.read(await f.arrayBuffer()); sheets=wb.SheetNames.map(sn=>XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false,defval:null})); sheets.names=wb.SheetNames; sheets.offs=wb.SheetNames.map(sn=>{ const ref=wb.Sheets[sn]['!ref']; return ref?XLSX.utils.decode_range(ref).s.r:0; }); }
