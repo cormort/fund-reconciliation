@@ -58,7 +58,7 @@ const toLines=ts=>{const lines=[]; ts.forEach(i=>{const l=lines.find(l=>Math.abs
   return lines.sort((a,b)=>a.y-b.y).map(l=>(l.its.sort((a,b)=>a.x-b.x),l));};
 
 async function parse(buf){
-  const doc=await pdfjsLib.getDocument({data:buf,cMapUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/',cMapPacked:true}).promise, reps={}; let lastM=null;
+  const doc=await pdfjsLib.getDocument({data:buf,cMapUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/',cMapPacked:true,isEvalSupported:false}).promise, reps={}; let lastM=null;
   for(let p=1;p<=doc.numPages;p++){
     let {W,t}=await tokens(doc,p,0), lines=toLines(t);
     const hd3=ls=>ls.slice(0,3).map(l=>l.its.map(i=>i.t).join('')).join('').replace(/\s/g,'').replace('綜計表','表');

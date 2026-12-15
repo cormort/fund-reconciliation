@@ -41,7 +41,7 @@ const fmt=n=>n.toLocaleString('en-US');
 
 // PDF：每列 11 個數字（9 欄專任＋管理會委員及顧問＋兼任），名稱換行接回上一列；主管列縮排較淺
 async function parsePdf(buf){
-  const doc=await pdfjsLib.getDocument({data:buf,cMapUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/',cMapPacked:true}).promise, rows=[]; let year='', note='';
+  const doc=await pdfjsLib.getDocument({data:buf,cMapUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/',cMapPacked:true,isEvalSupported:false}).promise, rows=[]; let year='', note='';
   for(let p=1;p<=doc.numPages;p++){
     const pg=await doc.getPage(p),H=pg.getViewport({scale:1}).height;
     const raw=(await textItems(pg)).filter(i=>i.str.trim()||(i.str&&i.width<4)).map(i=>({x:i.transform[4],y:H-i.transform[5],w:i.width,t:fix(i.str)}))

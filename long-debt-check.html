@@ -41,7 +41,7 @@ const F=['債權人','借款年度','償還起','償還止'];
 
 // 單頁表：基金名稱及借款項目｜債權人｜借款年度｜償還期間 起 止｜本年度舉借數｜本年度償還數｜備註
 async function parse(buf){
-  const doc=await pdfjsLib.getDocument({data:buf,cMapUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/',cMapPacked:true}).promise, out=[], ALL=[];
+  const doc=await pdfjsLib.getDocument({data:buf,cMapUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/',cMapPacked:true,isEvalSupported:false}).promise, out=[], ALL=[];
   let year='', cur={m:'',f:''}, last=null, lastHd=null, lastA=null, note='', inNote=false;
   for(let p=1;p<=doc.numPages;p++){
     const pg=await doc.getPage(p), H=pg.getViewport({scale:1}).height;
